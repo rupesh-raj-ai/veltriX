@@ -1,0 +1,33 @@
+name: veltrix_bicycle_rush
+description: "Veltrix — Bicycle Racing Adventure (Flutter WebView wrapper)."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  web: ^1.1.0
+  webview_flutter: ^4.13.0
+  webview_flutter_android: ^4.10.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/www/
+    - assets/www/dist/
+    - assets/www/assets/fonts/
+    - assets/www/assets/models/
+    - assets/www/assets/ui/
+    - assets/www/vendor/three/build/
+    - assets/www/vendor/three/examples/jsm/loaders/
+    - assets/www/vendor/three/examples/jsm/postprocessing/
+    - assets/www/vendor/three/examples/jsm/shaders/
+    - assets/www/vendor/three/examples/jsm/utils/
