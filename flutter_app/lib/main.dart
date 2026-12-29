@@ -20,7 +20,7 @@ class VeltrixApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Veltrix',
+      title: 'VeltriX',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         scaffoldBackgroundColor: _kBackgroundColor,
