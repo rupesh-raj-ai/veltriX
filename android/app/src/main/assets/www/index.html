@@ -7,8 +7,9 @@
   <title>Veltrix — Bicycle Racing Adventure</title>
   <script type="importmap">
   {"imports": {
-    "three": "./vendor/three/build/three.module.js",
-    "three/addons/": "./vendor/three/examples/jsm/"
+    "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/",
+    "@dimforge/rapier3d-compat": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs"
   }}
   </script>
   <style>
@@ -886,6 +887,25 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+    }
+
+    #lobby-active-view {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Landscape phones: use the full height and let the lobby scroll instead of clipping */
+    @media (max-height: 520px) {
+      .level-modal-card {
+        max-height: calc(100dvh - 14px);
+      }
+      .lobby-controls {
+        padding: 6px 10px;
+        gap: 6px;
+      }
+      #lobby-modal .level-modal-head {
+        padding: 6px 12px;
+      }
     }
 
     .lobby-controls {
