@@ -7,6 +7,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 const Color _kBackgroundColor = Color(0xFF231838);
+const Color _kAccentGold = Color(0xFFFFD43B);
 const int _kPreferredPort = 45187;
 
 class GameScreen extends StatefulWidget {
@@ -20,6 +21,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   HttpServer? _server;
   WebViewController? _controller;
   String? _error;
+  bool _pageLoaded = false;
+  DateTime? _lastBackPress;
 
   @override
   void initState() {
@@ -45,6 +48,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         ..setBackgroundColor(_kBackgroundColor)
         ..setNavigationDelegate(
           NavigationDelegate(
+            onPageFinished: (_) {
+              if (mounted && !_pageLoaded) {
+                setState(() {
+                  _pageLoaded = true;
+                });
+              }
+            },
             onNavigationRequest: (request) {
               final uri = Uri.tryParse(request.url);
               if (uri == null) return NavigationDecision.prevent;
@@ -60,6 +70,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       if (platform is AndroidWebViewController) {
         await platform.setMediaPlaybackRequiresUserGesture(false);
         await platform.setTextZoom(100);
+        await platform.setOverScrollMode(WebViewOverScrollMode.never);
+        await platform.setVerticalScrollBarEnabled(false);
+        await platform.setHorizontalScrollBarEnabled(false);
       }
 
       await controller.loadRequest(Uri.parse(url));
@@ -162,6 +175,36 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     return 'application/octet-stream';
   }
 
+  Future<void> _handleBackPressed() async {
+    final controller = _controller;
+    if (controller != null && await controller.canGoBack()) {
+      await controller.goBack();
+      return;
+    }
+    final now = DateTime.now();
+    if (_lastBackPress != null &&
+        now.difference(_lastBackPress!) < const Duration(seconds: 2)) {
+      await SystemNavigator.pop();
+      return;
+    }
+    _lastBackPress = now;
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Press back again to exit VeltriX',
+            textAlign: TextAlign.center,
+          ),
+          duration: Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Color(0xE6172038),
+          margin: EdgeInsets.symmetric(horizontal: 80, vertical: 16),
+        ),
+      );
+  }
+
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
@@ -175,12 +218,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
     return PopScope(
       canPop: false,
-      onPopInvokedWithResult: (didPop, result) async {
-        if (didPop) return;
-        if (controller != null && await controller.canGoBack()) {
-          await controller.goBack();
-        } else {
-          await SystemNavigator.pop();
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          unawaited(_handleBackPressed());
         }
       },
       child: Scaffold(
@@ -196,11 +236,44 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                   ),
                 ),
               )
-            : controller == null
-                ? const Center(
-                    child: CircularProgressIndicator(color: Color(0xFFFFD43B)),
-                  )
-                : WebViewWidget(controller: controller),
+            : Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (controller != null) WebViewWidget(controller: controller),
+                  IgnorePointer(
+                    ignoring: _pageLoaded,
+                    child: AnimatedOpacity(
+                      opacity: _pageLoaded ? 0 : 1,
+                      duration: const Duration(milliseconds: 280),
+                      child: Container(
+                        color: _kBackgroundColor,
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Image.asset(
+                                'assets/www/assets/ui/veltrix_logo.png',
+                                width: 220,
+                                fit: BoxFit.contain,
+                              ),
+                              const SizedBox(height: 18),
+                              const SizedBox(
+                                width: 180,
+                                child: LinearProgressIndicator(
+                                  minHeight: 6,
+                                  borderRadius: BorderRadius.all(Radius.circular(99)),
+                                  backgroundColor: Color(0x33FFFFFF),
+                                  valueColor: AlwaysStoppedAnimation<Color>(_kAccentGold),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }

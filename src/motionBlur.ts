@@ -172,11 +172,15 @@ export class MotionBlurPipeline {
 
     const w = Math.max(1, window.innerWidth);
     const h = Math.max(1, window.innerHeight);
-    const pr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const isMobileGpu =
+      window.matchMedia?.('(pointer: coarse)').matches ||
+      'ontouchstart' in window ||
+      /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const pr = Math.min(window.devicePixelRatio || 1, isMobileGpu ? 1 : 1.5);
 
     const rt = new THREE.WebGLRenderTarget(Math.round(w * pr), Math.round(h * pr), {
       type: THREE.HalfFloatType,
-      samples: 4,
+      samples: isMobileGpu ? 0 : 4,
     });
 
     this.composer = new EffectComposer(renderer, rt);
@@ -195,7 +199,11 @@ export class MotionBlurPipeline {
   public setSize(width: number, height: number): void {
     const w = Math.max(1, width);
     const h = Math.max(1, height);
-    const pr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const isMobileGpu =
+      window.matchMedia?.('(pointer: coarse)').matches ||
+      'ontouchstart' in window ||
+      /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const pr = Math.min(window.devicePixelRatio || 1, isMobileGpu ? 1 : 1.5);
     this.composer.setPixelRatio(pr);
     this.composer.setSize(w, h);
     this.blurPass.uniforms.uAspect.value = w / h;

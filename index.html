@@ -2,9 +2,10 @@
 <html lang="en-GB">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#231838">
   <meta name="pillowfort:mobile-ready" content="any">
-  <title>Veltrix — Bicycle Racing Adventure</title>
+  <title>VeltriX — Bicycle Racing Adventure</title>
   <script type="importmap">
   {"imports": {
     "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
@@ -57,6 +58,10 @@
       background: #231838;
       font-family: var(--font-body);
       color: var(--ink);
+      overscroll-behavior: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      -webkit-text-size-adjust: 100%;
     }
 
     #game-canvas {
@@ -403,49 +408,76 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      padding: 16px max(16px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      padding: 16px max(22px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
     }
 
     .touch-cluster {
       display: flex;
-      gap: 12px;
+      align-items: flex-end;
+      gap: 14px;
       pointer-events: none;
     }
 
     .touch-btn {
       pointer-events: auto;
-      min-width: 62px;
-      min-height: 62px;
-      border-radius: 18px;
-      border: 3px solid var(--ink-border);
-      background: rgba(255, 255, 255, 0.78);
-      color: var(--ink);
+      min-width: 74px;
+      min-height: 74px;
+      border-radius: 999px;
+      border: 3px solid rgba(255, 255, 255, 0.72);
+      background: rgba(23, 32, 56, 0.48);
+      color: #ffffff;
       font-family: var(--font-display);
-      font-size: 20px;
-      box-shadow: 0 4px 0 rgba(23, 32, 56, 0.75);
+      font-size: 26px;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.25);
       display: flex;
       align-items: center;
       justify-content: center;
       touch-action: none;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      transition: transform 0.06s ease, background 0.06s ease;
     }
 
     .touch-btn.trick-btn {
-      background: rgba(255, 212, 59, 0.92);
-      padding: 0 16px;
+      min-width: 108px;
+      min-height: 78px;
+      border-radius: 24px;
+      border-color: var(--ink-border);
+      background: rgba(255, 212, 59, 0.9);
+      color: var(--ink);
+      padding: 0 18px;
       font-size: 16px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 5px 0 rgba(23, 32, 56, 0.8), 0 8px 18px rgba(0, 0, 0, 0.28);
     }
 
     .touch-btn.brake-btn {
-      background: rgba(255, 92, 122, 0.85);
+      min-width: 74px;
+      min-height: 64px;
+      border-radius: 20px;
+      border-color: var(--ink-border);
+      background: rgba(255, 75, 110, 0.84);
       color: #fff;
-      font-size: 15px;
+      font-size: 14px;
       padding: 0 12px;
+      box-shadow: 0 4px 0 rgba(23, 32, 56, 0.8), 0 6px 14px rgba(0, 0, 0, 0.25);
     }
 
     .touch-btn:active,
     .touch-btn.pressed {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 rgba(23, 32, 56, 0.75);
+      transform: translateY(3px) scale(0.95);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      background: rgba(255, 255, 255, 0.38);
+    }
+
+    .touch-btn.trick-btn:active,
+    .touch-btn.trick-btn.pressed {
+      background: #ffea85;
+    }
+
+    .touch-btn.brake-btn:active,
+    .touch-btn.brake-btn.pressed {
+      background: #ff2c56;
     }
 
     /* ================= TITLE OVERLAY ================= */
@@ -1719,10 +1751,31 @@
 
     @media (max-height: 520px) {
       #title-screen {
-        padding: 6px 14px 8px;
+        padding: max(6px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
         justify-content: center;
         gap: 4px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
       }
+      #race-hud {
+        padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      }
+      .hud-top { gap: 8px; }
+      .icon-btn { width: 42px; height: 42px; font-size: 18px; }
+      .rank-plate { min-width: 60px; padding: 2px 10px 4px; }
+      .rank-num { font-size: 24px; }
+      .cash-pill { font-size: 15px; padding: 2px 10px 2px 8px; }
+      .speed-val { font-size: 28px; }
+      .speed-unit { font-size: 13px; }
+      .auto-pedal-btn { display: none; }
+      .level-subbadge { font-size: 11px; padding: 1px 8px; }
+      .progress-track { height: 14px; }
+      #touch-controls {
+        padding: 12px max(22px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+      }
+      .touch-btn { min-width: 72px; min-height: 72px; font-size: 24px; }
+      .touch-btn.trick-btn { min-width: 104px; min-height: 74px; font-size: 15px; }
+      .touch-btn.brake-btn { min-width: 68px; min-height: 60px; font-size: 13px; }
       .title-header { margin-top: 0; gap: 2px; }
       .title-logo-img {
         height: 54px;
@@ -1734,6 +1787,9 @@
       .title-tagline { display: none; }
       .title-panel {
         width: min(720px, 100%);
+        max-height: calc(100dvh - 76px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
         padding: 8px 12px;
         gap: 5px;
         border-radius: 16px;

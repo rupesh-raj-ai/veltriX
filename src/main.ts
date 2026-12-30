@@ -147,12 +147,16 @@ class BicycleRushGame {
   };
 
   constructor() {
+    const isMobileGpu =
+      window.matchMedia?.('(pointer: coarse)').matches ||
+      'ontouchstart' in window ||
+      /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
-      antialias: true,
+      antialias: !isMobileGpu,
       powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileGpu ? 1 : 1.5));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.AgXToneMapping;
     this.renderer.toneMappingExposure = 1.06;
@@ -170,7 +174,7 @@ class BicycleRushGame {
 
     this.sunLight = new THREE.DirectionalLight('#fff2d6', 2.35);
     this.sunLight.castShadow = true;
-    this.sunLight.shadow.mapSize.set(1024, 1024);
+    this.sunLight.shadow.mapSize.set(isMobileGpu ? 512 : 1024, isMobileGpu ? 512 : 1024);
     this.sunLight.shadow.camera.near = 2;
     this.sunLight.shadow.camera.far = 120;
     const d = 34;
@@ -475,6 +479,19 @@ class BicycleRushGame {
     });
     window.addEventListener('pagehide', () => {
       this.audio.stopBgm();
+    });
+    document.addEventListener('visibilitychange', () => {
+      const hidden = document.visibilityState === 'hidden';
+      this.paused = hidden;
+      this.audio.setPaused(hidden);
+      if (hidden) {
+        this.touchLeft = false;
+        this.touchRight = false;
+        this.touchBrake = false;
+        this.dragPointerId = null;
+        this.dragSteer = 0;
+        document.querySelectorAll('.touch-btn.pressed').forEach((el) => el.classList.remove('pressed'));
+      }
     });
 
     this.exposeGameHandle();
@@ -924,20 +941,31 @@ class BicycleRushGame {
     const bindHoldBtn = (id: string, setter: (v: boolean) => void) => {
       const btn = document.getElementById(id);
       if (!btn) return;
+      const activePointers = new Set<number>();
       const down = (e: PointerEvent) => {
         e.preventDefault();
+        this.audio.unlock();
+        activePointers.add(e.pointerId);
+        try {
+          btn.setPointerCapture?.(e.pointerId);
+        } catch {
+          // Ignore unsupported capture errors.
+        }
         btn.classList.add('pressed');
         setter(true);
       };
       const up = (e: PointerEvent) => {
         e.preventDefault();
-        btn.classList.remove('pressed');
-        setter(false);
+        activePointers.delete(e.pointerId);
+        if (activePointers.size === 0) {
+          btn.classList.remove('pressed');
+          setter(false);
+        }
       };
       btn.addEventListener('pointerdown', down);
       btn.addEventListener('pointerup', up);
       btn.addEventListener('pointercancel', up);
-      btn.addEventListener('pointerleave', up);
+      btn.addEventListener('lostpointercapture', up);
     };
 
     bindHoldBtn('touch-left', (v) => (this.touchLeft = v));
@@ -948,17 +976,29 @@ class BicycleRushGame {
     if (trickBtn) {
       trickBtn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
+        this.audio.unlock();
+        try {
+          navigator.vibrate?.(12);
+        } catch {
+          // Vibration optional.
+        }
         trickBtn.classList.add('pressed');
         this.hopQueued = true;
       });
       const release = () => trickBtn.classList.remove('pressed');
       trickBtn.addEventListener('pointerup', release);
       trickBtn.addEventListener('pointercancel', release);
+      trickBtn.addEventListener('lostpointercapture', release);
     }
 
     this.canvas.addEventListener('pointerdown', (e) => {
       if (this.screen !== 'playing' && this.screen !== 'countdown') return;
       this.audio.unlock();
+      try {
+        this.canvas.setPointerCapture?.(e.pointerId);
+      } catch {
+        // Ignore unsupported capture errors.
+      }
       this.dragPointerId = e.pointerId;
       this.dragStartX = e.clientX;
       this.dragSteer = 0;

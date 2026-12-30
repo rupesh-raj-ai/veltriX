@@ -9,6 +9,10 @@ const Color _kBackgroundColor = Color(0xFF231838);
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (!kIsWeb) {
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   }
   runApp(const VeltrixApp());

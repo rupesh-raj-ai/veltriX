@@ -6631,10 +6631,11 @@ var MotionBlurPipeline = class {
     this.scene = scene;
     const w = Math.max(1, window.innerWidth);
     const h = Math.max(1, window.innerHeight);
-    const pr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const isMobileGpu = window.matchMedia?.("(pointer: coarse)").matches || "ontouchstart" in window || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const pr = Math.min(window.devicePixelRatio || 1, isMobileGpu ? 1 : 1.5);
     const rt = new THREE7.WebGLRenderTarget(Math.round(w * pr), Math.round(h * pr), {
       type: THREE7.HalfFloatType,
-      samples: 4
+      samples: isMobileGpu ? 0 : 4
     });
     this.composer = new EffectComposer(renderer, rt);
     this.composer.setPixelRatio(pr);
@@ -6649,7 +6650,8 @@ var MotionBlurPipeline = class {
   setSize(width, height) {
     const w = Math.max(1, width);
     const h = Math.max(1, height);
-    const pr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const isMobileGpu = window.matchMedia?.("(pointer: coarse)").matches || "ontouchstart" in window || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const pr = Math.min(window.devicePixelRatio || 1, isMobileGpu ? 1 : 1.5);
     this.composer.setPixelRatio(pr);
     this.composer.setSize(w, h);
     this.blurPass.uniforms.uAspect.value = w / h;
@@ -6811,12 +6813,13 @@ var BicycleRushGame = class {
     up: new THREE8.Vector3()
   };
   constructor() {
+    const isMobileGpu = window.matchMedia?.("(pointer: coarse)").matches || "ontouchstart" in window || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     this.renderer = new THREE8.WebGLRenderer({
       canvas: this.canvas,
-      antialias: true,
+      antialias: !isMobileGpu,
       powerPreference: "high-performance"
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileGpu ? 1 : 1.5));
     this.renderer.outputColorSpace = THREE8.SRGBColorSpace;
     this.renderer.toneMapping = THREE8.AgXToneMapping;
     this.renderer.toneMappingExposure = 1.06;
@@ -6830,7 +6833,7 @@ var BicycleRushGame = class {
     this.scene.add(this.hemiLight);
     this.sunLight = new THREE8.DirectionalLight("#fff2d6", 2.35);
     this.sunLight.castShadow = true;
-    this.sunLight.shadow.mapSize.set(1024, 1024);
+    this.sunLight.shadow.mapSize.set(isMobileGpu ? 512 : 1024, isMobileGpu ? 512 : 1024);
     this.sunLight.shadow.camera.near = 2;
     this.sunLight.shadow.camera.far = 120;
     const d = 34;
@@ -7120,6 +7123,19 @@ var BicycleRushGame = class {
     });
     window.addEventListener("pagehide", () => {
       this.audio.stopBgm();
+    });
+    document.addEventListener("visibilitychange", () => {
+      const hidden = document.visibilityState === "hidden";
+      this.paused = hidden;
+      this.audio.setPaused(hidden);
+      if (hidden) {
+        this.touchLeft = false;
+        this.touchRight = false;
+        this.touchBrake = false;
+        this.dragPointerId = null;
+        this.dragSteer = 0;
+        document.querySelectorAll(".touch-btn.pressed").forEach((el) => el.classList.remove("pressed"));
+      }
     });
     this.exposeGameHandle();
     void this.boot();
@@ -7515,20 +7531,30 @@ var BicycleRushGame = class {
     const bindHoldBtn = (id, setter) => {
       const btn = document.getElementById(id);
       if (!btn) return;
+      const activePointers = new Set();
       const down = (e) => {
         e.preventDefault();
+        this.audio.unlock();
+        activePointers.add(e.pointerId);
+        try {
+          btn.setPointerCapture?.(e.pointerId);
+        } catch {
+        }
         btn.classList.add("pressed");
         setter(true);
       };
       const up = (e) => {
         e.preventDefault();
-        btn.classList.remove("pressed");
-        setter(false);
+        activePointers.delete(e.pointerId);
+        if (activePointers.size === 0) {
+          btn.classList.remove("pressed");
+          setter(false);
+        }
       };
       btn.addEventListener("pointerdown", down);
       btn.addEventListener("pointerup", up);
       btn.addEventListener("pointercancel", up);
-      btn.addEventListener("pointerleave", up);
+      btn.addEventListener("lostpointercapture", up);
     };
     bindHoldBtn("touch-left", (v) => this.touchLeft = v);
     bindHoldBtn("touch-right", (v) => this.touchRight = v);
@@ -7537,16 +7563,26 @@ var BicycleRushGame = class {
     if (trickBtn) {
       trickBtn.addEventListener("pointerdown", (e) => {
         e.preventDefault();
+        this.audio.unlock();
+        try {
+          navigator.vibrate?.(12);
+        } catch {
+        }
         trickBtn.classList.add("pressed");
         this.hopQueued = true;
       });
       const release = () => trickBtn.classList.remove("pressed");
       trickBtn.addEventListener("pointerup", release);
       trickBtn.addEventListener("pointercancel", release);
+      trickBtn.addEventListener("lostpointercapture", release);
     }
     this.canvas.addEventListener("pointerdown", (e) => {
       if (this.screen !== "playing" && this.screen !== "countdown") return;
       this.audio.unlock();
+      try {
+        this.canvas.setPointerCapture?.(e.pointerId);
+      } catch {
+      }
       this.dragPointerId = e.pointerId;
       this.dragStartX = e.clientX;
       this.dragSteer = 0;
