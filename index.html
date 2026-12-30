@@ -408,26 +408,26 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      padding: 16px max(22px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+      padding: 16px max(22px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
     }
 
     .touch-cluster {
       display: flex;
       align-items: flex-end;
-      gap: 14px;
+      gap: 12px;
       pointer-events: none;
     }
 
     .touch-btn {
       pointer-events: auto;
-      min-width: 74px;
-      min-height: 74px;
+      min-width: 72px;
+      min-height: 72px;
       border-radius: 999px;
       border: 3px solid rgba(255, 255, 255, 0.72);
       background: rgba(23, 32, 56, 0.48);
       color: #ffffff;
       font-family: var(--font-display);
-      font-size: 26px;
+      font-size: 24px;
       box-shadow: 0 5px 14px rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.25);
       display: flex;
       align-items: center;
@@ -439,28 +439,62 @@
     }
 
     .touch-btn.trick-btn {
-      min-width: 108px;
-      min-height: 78px;
-      border-radius: 24px;
-      border-color: var(--ink-border);
-      background: rgba(255, 212, 59, 0.9);
-      color: var(--ink);
-      padding: 0 18px;
-      font-size: 16px;
-      letter-spacing: 0.5px;
-      box-shadow: 0 5px 0 rgba(23, 32, 56, 0.8), 0 8px 18px rgba(0, 0, 0, 0.28);
-    }
-
-    .touch-btn.brake-btn {
-      min-width: 74px;
+      min-width: 84px;
       min-height: 64px;
       border-radius: 20px;
       border-color: var(--ink-border);
-      background: rgba(255, 75, 110, 0.84);
+      background: rgba(255, 212, 59, 0.92);
+      color: var(--ink);
+      padding: 0 12px;
+      font-size: 14px;
+      box-shadow: 0 4px 0 rgba(23, 32, 56, 0.8), 0 6px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .touch-btn.pedal-btn {
+      background: rgba(66, 232, 125, 0.94);
+      border-color: var(--ink-border);
+      border-radius: 24px;
+      color: #10231a;
+      font-size: 17px;
+      min-width: 88px;
+      min-height: 78px;
+      padding: 0 16px;
+      box-shadow: 0 5px 0 rgba(23, 32, 56, 0.8), 0 0 0 3px rgba(255, 255, 255, 0.35) inset;
+    }
+
+    .touch-btn.brake-btn {
+      min-width: 72px;
+      min-height: 64px;
+      border-radius: 20px;
+      border-color: var(--ink-border);
+      background: rgba(255, 75, 110, 0.86);
       color: #fff;
       font-size: 14px;
       padding: 0 12px;
       box-shadow: 0 4px 0 rgba(23, 32, 56, 0.8), 0 6px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Landscape phones: keep the thumb row clear of the gesture bar and notch */
+    @media (max-height: 480px) {
+      #touch-controls {
+        padding: max(10px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
+          max(12px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+      }
+      .touch-cluster {
+        gap: 10px;
+      }
+      .touch-btn {
+        min-width: 68px;
+        min-height: 68px;
+      }
+      .touch-btn.pedal-btn {
+        min-width: 82px;
+        min-height: 74px;
+      }
+      .touch-btn.trick-btn,
+      .touch-btn.brake-btn {
+        min-height: 60px;
+      }
     }
 
     .touch-btn:active,
@@ -468,6 +502,11 @@
       transform: translateY(3px) scale(0.95);
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
       background: rgba(255, 255, 255, 0.38);
+    }
+
+    .touch-btn.pedal-btn:active,
+    .touch-btn.pedal-btn.pressed {
+      background: #7bf3a5;
     }
 
     .touch-btn.trick-btn:active,
@@ -894,6 +933,25 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+    }
+
+    #lobby-active-view {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Landscape phones: use the full height and let the lobby scroll instead of clipping */
+    @media (max-height: 520px) {
+      .level-modal-card {
+        max-height: calc(100dvh - 14px);
+      }
+      .lobby-controls {
+        padding: 6px 10px;
+        gap: 6px;
+      }
+      #lobby-modal .level-modal-head {
+        padding: 6px 12px;
+      }
     }
 
     .lobby-controls {
@@ -1767,15 +1825,8 @@
       .cash-pill { font-size: 15px; padding: 2px 10px 2px 8px; }
       .speed-val { font-size: 28px; }
       .speed-unit { font-size: 13px; }
-      .auto-pedal-btn { display: none; }
       .level-subbadge { font-size: 11px; padding: 1px 8px; }
       .progress-track { height: 14px; }
-      #touch-controls {
-        padding: 12px max(22px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
-      }
-      .touch-btn { min-width: 72px; min-height: 72px; font-size: 24px; }
-      .touch-btn.trick-btn { min-width: 104px; min-height: 74px; font-size: 15px; }
-      .touch-btn.brake-btn { min-width: 68px; min-height: 60px; font-size: 13px; }
       .title-header { margin-top: 0; gap: 2px; }
       .title-logo-img {
         height: 54px;
@@ -1908,8 +1959,9 @@
       <button id="touch-right" class="touch-btn" type="button" aria-label="Steer right">▶</button>
     </div>
     <div class="touch-cluster">
-      <button id="touch-brake" class="touch-btn brake-btn" type="button" aria-label="Brake">BRAKE</button>
       <button id="touch-trick" class="touch-btn trick-btn" type="button" aria-label="Hop or Trick">HOP / TRICK</button>
+      <button id="touch-brake" class="touch-btn brake-btn" type="button" aria-label="Brake">BRAKE</button>
+      <button id="touch-pedal" class="touch-btn pedal-btn" type="button" aria-label="Pedal">PEDAL</button>
     </div>
   </div>
 
@@ -1966,7 +2018,7 @@
         <button id="start-btn" class="primary-cta" data-gate="loading" type="button">LOADING...</button>
       </div>
       <div id="title-controls-note" class="controls-note">
-        Hold W / ↑ to pedal · A / D or ← / → to steer · S / ↓ to brake · Space to hop &amp; pull tricks!
+        Hold W / ↑ (or PEDAL) to ride · A / D or ← / → to steer · S / ↓ to brake · Space to hop &amp; pull tricks!
       </div>
     </div>
   </div>
