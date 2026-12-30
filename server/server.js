@@ -407,6 +407,9 @@ function handleUpgrade(req, socket) {
 }
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
+// The browser build ships inside the repo as the Android app's web assets, so the
+// same files that go in the APK are also playable at /play on this same origin.
+const GAME_DIR = path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'assets', 'www');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -416,6 +419,8 @@ const MIME = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
+  '.ttf': 'font/ttf',
+  '.glb': 'model/gltf-binary',
 };
 
 const server = http.createServer((req, res) => {
@@ -430,9 +435,16 @@ const server = http.createServer((req, res) => {
     res.end(JSON.stringify({ rooms: rooms.size, codes: [...rooms.keys()] }));
     return;
   }
-  const rel = url === '/' ? 'index.html' : path.normalize(url).replace(/^([/\\])+/, '');
-  const filePath = path.join(PUBLIC_DIR, rel);
-  if (!filePath.startsWith(PUBLIC_DIR)) {
+  const isGame = url === '/play' || url.startsWith('/play/');
+  const baseDir = isGame ? GAME_DIR : PUBLIC_DIR;
+  let rel;
+  if (isGame) {
+    rel = url === '/play' || url === '/play/' ? 'index.html' : path.normalize(url.slice('/play/'.length));
+  } else {
+    rel = url === '/' ? 'index.html' : path.normalize(url).replace(/^([/\\])+/, '');
+  }
+  const filePath = path.join(baseDir, rel);
+  if (!filePath.startsWith(baseDir)) {
     res.writeHead(403);
     res.end('Forbidden');
     return;
@@ -447,7 +459,7 @@ const server = http.createServer((req, res) => {
     const headers = {
       'Content-Type': MIME[ext] || 'application/octet-stream',
       'Content-Length': stat.size,
-      'Cache-Control': ext === '.apk' ? 'public, max-age=300' : 'no-cache',
+      'Cache-Control': ext === '.apk' ? 'public, max-age=300' : isGame ? 'public, max-age=60' : 'no-cache',
     };
     if (ext === '.apk') headers['Content-Disposition'] = 'attachment; filename="VeltriX.apk"';
     res.writeHead(200, headers);
