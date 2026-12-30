@@ -413,8 +413,8 @@
 
     .touch-btn {
       pointer-events: auto;
-      min-width: 62px;
-      min-height: 62px;
+      min-width: 68px;
+      min-height: 68px;
       border-radius: 18px;
       border: 3px solid var(--ink-border);
       background: rgba(255, 255, 255, 0.78);
@@ -432,6 +432,31 @@
       background: rgba(255, 212, 59, 0.92);
       padding: 0 16px;
       font-size: 16px;
+    }
+
+    .touch-btn.pedal-btn {
+      background: rgba(66, 232, 125, 0.95);
+      color: #10231a;
+      font-size: 17px;
+      min-width: 86px;
+      min-height: 76px;
+      padding: 0 14px;
+      box-shadow: 0 4px 0 rgba(23, 32, 56, 0.75), 0 0 0 3px rgba(255, 255, 255, 0.35) inset;
+    }
+
+    /* Landscape phones: keep the thumb row clear of the gesture bar and notch */
+    @media (max-height: 480px) {
+      #touch-controls {
+        padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+          max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      }
+      .touch-cluster {
+        gap: 10px;
+      }
+      .touch-btn {
+        min-width: 62px;
+        min-height: 62px;
+      }
     }
 
     .touch-btn.brake-btn {
@@ -1851,8 +1876,9 @@
       <button id="touch-right" class="touch-btn" type="button" aria-label="Steer right">▶</button>
     </div>
     <div class="touch-cluster">
-      <button id="touch-brake" class="touch-btn brake-btn" type="button" aria-label="Brake">BRAKE</button>
       <button id="touch-trick" class="touch-btn trick-btn" type="button" aria-label="Hop or Trick">HOP / TRICK</button>
+      <button id="touch-brake" class="touch-btn brake-btn" type="button" aria-label="Brake">BRAKE</button>
+      <button id="touch-pedal" class="touch-btn pedal-btn" type="button" aria-label="Pedal">PEDAL</button>
     </div>
   </div>
 
@@ -1909,7 +1935,7 @@
         <button id="start-btn" class="primary-cta" data-gate="loading" type="button">LOADING...</button>
       </div>
       <div id="title-controls-note" class="controls-note">
-        Hold W / ↑ to pedal · A / D or ← / → to steer · S / ↓ to brake · Space to hop &amp; pull tricks!
+        Hold W / ↑ (or PEDAL) to ride · A / D or ← / → to steer · S / ↓ to brake · Space to hop &amp; pull tricks!
       </div>
     </div>
   </div>
