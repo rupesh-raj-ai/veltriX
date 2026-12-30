@@ -435,11 +435,17 @@ const server = http.createServer((req, res) => {
     res.end(JSON.stringify({ rooms: rooms.size, codes: [...rooms.keys()] }));
     return;
   }
-  const isGame = url === '/play' || url.startsWith('/play/');
+  if (url === '/play') {
+    // Relative asset paths in the game need the trailing slash.
+    res.writeHead(301, { Location: '/play/' });
+    res.end();
+    return;
+  }
+  const isGame = url.startsWith('/play/');
   const baseDir = isGame ? GAME_DIR : PUBLIC_DIR;
   let rel;
   if (isGame) {
-    rel = url === '/play' || url === '/play/' ? 'index.html' : path.normalize(url.slice('/play/'.length));
+    rel = url === '/play/' ? 'index.html' : path.normalize(url.slice('/play/'.length));
   } else {
     rel = url === '/' ? 'index.html' : path.normalize(url).replace(/^([/\\])+/, '');
   }
